@@ -1,0 +1,364 @@
+{
+  "required_files": [
+    "data/primary/documents.jsonl",
+    "data/primary/entities.json",
+    "data/primary/validation/telephone.jsonl",
+    "data/primary/validation/strong_degradation.jsonl",
+    "data/primary/test/telephone.jsonl",
+    "data/primary/test/strong_degradation.jsonl",
+    "data/paired_calls/validation.jsonl",
+    "data/paired_calls/test.jsonl",
+    "models/Qwen-1.5B/config.json",
+    ".local/caller_map.json",
+    ".local/consent.json",
+    ".local/scenarios.json"
+  ],
+  "required_modules": [
+    "numpy",
+    "torch",
+    "transformers",
+    "peft",
+    "faster_whisper",
+    "sonar",
+    "aiohttp",
+    "websockets",
+    "sounddevice"
+  ],
+  "jobs": [
+    {
+      "id": "main_validation",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.main_grid",
+        "--config",
+        "configs/main_validation.json",
+        "--output",
+        "results/main_validation",
+        "--execute"
+      ],
+      "depends": [],
+      "outputs": [
+        "results/main_validation/metrics.json"
+      ]
+    },
+    {
+      "id": "freeze_representation",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.analyze_main",
+        "--input",
+        "results/main_validation/per_query.jsonl",
+        "--output",
+        "results/main_validation/analysis.json",
+        "--freeze-selection",
+        "results/main_validation/selection.json"
+      ],
+      "depends": [
+        "main_validation"
+      ],
+      "outputs": [
+        "results/main_validation/selection.json"
+      ]
+    },
+    {
+      "id": "main_test",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.main_grid",
+        "--config",
+        "configs/main_test.json",
+        "--output",
+        "results/main_test",
+        "--execute"
+      ],
+      "depends": [
+        "freeze_representation"
+      ],
+      "outputs": [
+        "results/main_test/metrics.json"
+      ]
+    },
+    {
+      "id": "lora_training",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.train_lora",
+        "--model",
+        "models/Qwen-1.5B",
+        "--resource-release"
+      ],
+      "depends": [],
+      "outputs": [
+        "checkpoints/entity_lora/complete.json"
+      ]
+    },
+    {
+      "id": "correction_comparison",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.compare_correction",
+        "--config",
+        "configs/correction_compare.json",
+        "--output",
+        "results/correction_comparison",
+        "--execute"
+      ],
+      "depends": [
+        "lora_training"
+      ],
+      "outputs": [
+        "results/correction_comparison/metrics.json"
+      ]
+    },
+    {
+      "id": "memory_validation",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.replay_ablations",
+        "--config",
+        "configs/memory_replay.json",
+        "--kind",
+        "memory",
+        "--output",
+        "results/memory_validation",
+        "--execute"
+      ],
+      "depends": [],
+      "outputs": [
+        "results/memory_validation/selection.json"
+      ]
+    },
+    {
+      "id": "roles_test",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.replay_ablations",
+        "--config",
+        "configs/roles_replay.json",
+        "--kind",
+        "roles",
+        "--output",
+        "results/roles_test",
+        "--execute"
+      ],
+      "depends": [
+        "memory_validation",
+        "lora_training"
+      ],
+      "outputs": [
+        "results/roles_test/metrics.json"
+      ]
+    },
+    {
+      "id": "live_services",
+      "kind": "operator",
+      "depends": [
+        "freeze_representation",
+        "memory_validation",
+        "lora_training"
+      ],
+      "completion_record": ".local/live_services.ready.json",
+      "required_scope": "validated_Freeswitch_duplex_Qwen_TTS_media_and_client_clock",
+      "instruction": "After resource release, validate configured services/module, caller identities, media paths and playback clock on a separate sanity call; no auto-install."
+    },
+    {
+      "id": "scripted_64",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.run_calls",
+        "--config",
+        "configs/call_client.json",
+        "--population",
+        "scripted",
+        "--execute"
+      ],
+      "depends": [
+        "live_services",
+        "protocol_assets"
+      ],
+      "outputs": [
+        "results/live/client/ledger_export.json"
+      ]
+    },
+    {
+      "id": "human_16",
+      "kind": "operator",
+      "depends": [
+        "scripted_64"
+      ],
+      "completion_record": ".local/human_calls.done.json",
+      "required_scope": "16_consented_actual_human_calls",
+      "instruction": "Run scripts.run_calls --population human with actual participants and recorded prior consent; synthetic substitutes do not satisfy this phase."
+    },
+    {
+      "id": "independent_annotations",
+      "kind": "operator",
+      "depends": [
+        "human_16"
+      ],
+      "completion_record": ".local/call_annotations.ready.json",
+      "required_scope": "80_independently_reviewed_calls",
+      "instruction": "Review actual client audio/server evidence and complete independent task/interruption annotations."
+    },
+    {
+      "id": "collect_calls",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.collect_calls",
+        "--config",
+        "configs/collect_calls.json",
+        "--output",
+        "results/live/observations.jsonl"
+      ],
+      "depends": [
+        "independent_annotations"
+      ],
+      "outputs": [
+        "results/live/observations.coverage.json"
+      ]
+    },
+    {
+      "id": "scripted_metrics",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.evaluate_calls",
+        "--observations",
+        "results/live/observations.jsonl",
+        "--population",
+        "scripted",
+        "--output",
+        "results/live/scripted_metrics.json"
+      ],
+      "depends": [
+        "collect_calls"
+      ],
+      "outputs": [
+        "results/live/scripted_metrics.json"
+      ]
+    },
+    {
+      "id": "human_metrics",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.evaluate_calls",
+        "--observations",
+        "results/live/observations.jsonl",
+        "--population",
+        "human",
+        "--output",
+        "results/live/human_metrics.json"
+      ],
+      "depends": [
+        "collect_calls"
+      ],
+      "outputs": [
+        "results/live/human_metrics.json"
+      ]
+    },
+    {
+      "id": "final_evidence",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.final_evidence"
+      ],
+      "depends": [
+        "main_test",
+        "roles_test",
+        "correction_comparison",
+        "scripted_metrics",
+        "human_metrics",
+        "analyze_test"
+      ],
+      "outputs": [
+        "results/campaign/final_evidence.json"
+      ]
+    },
+    {
+      "id": "protocol_assets",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.render_call_assets",
+        "--config",
+        "configs/render_assets.json",
+        "--execute"
+      ],
+      "depends": [
+        "live_services"
+      ],
+      "outputs": [
+        "data/call_assets/assets.json",
+        "data/call_assets/gold.jsonl"
+      ]
+    },
+    {
+      "id": "analyze_test",
+      "argv": [
+        "{python}",
+        "-X",
+        "utf8",
+        "-m",
+        "scripts.analyze_main",
+        "--input",
+        "results/main_test/per_query.jsonl",
+        "--output",
+        "results/main_test/analysis.json"
+      ],
+      "depends": [
+        "main_test"
+      ],
+      "outputs": [
+        "results/main_test/analysis.json"
+      ]
+    }
+  ],
+  "logs": "results/campaign/logs",
+  "configuration_files": [
+    "configs/main_validation.json",
+    "configs/main_test.json",
+    "configs/memory_replay.json",
+    "configs/roles_replay.json",
+    "configs/correction_compare.json",
+    "configs/voice_server.json",
+    "configs/call_client.json",
+    "configs/render_assets.json"
+  ]
+}

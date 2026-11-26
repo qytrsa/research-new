@@ -1,0 +1,7 @@
+{
+  "ledger": "results/live/trials.sqlite",
+  "client_output": "results/live/client",
+  "server_output": "results/live/server",
+  "annotations": ".local/call_annotations.jsonl",
+  "gold": "data/call_assets/gold.jsonl"
+}

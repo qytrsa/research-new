@@ -1,0 +1,8 @@
+# GPU inference remains paused; this file is documentation, not an autorun script.
+# CPU-only verification (already run):
+python -X utf8 -m unittest discover -s tests -v
+python -X utf8 -m speechlab.cli demo
+python -X utf8 -m speechlab.cli evaluate --documents data/doc2dial/documents.jsonl --queries data/doc2dial/queries.jsonl --representation asr --output results/doc2dial_bm25_fixed
+# AFTER explicit user resource release and dependency installation:
+# python -m scripts.run_asr --manifest data/spokenwoz/turns/manifest.jsonl --model small --device cuda --output results/spokenwoz_asr.jsonl
+# python -m scripts.train_lora --model <LOCAL_QWEN_1_5B_PATH> --resource-release

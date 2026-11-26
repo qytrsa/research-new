@@ -1,0 +1,9 @@
+{
+  "gpu_execution": "paused_by_user",
+  "qwen": {"base_url": null, "model": null, "api_key_env": "QWEN_API_KEY"},
+  "asr": {"model": "small", "device": "cpu", "compute_type": "int8"},
+  "tts": {"bridge_url": null, "output_sample_rate": 8000},
+  "retrieval": {"top_k": 5, "memory_mode": "separate", "hybrid_alpha": 0.5},
+  "telephony": {"mode": "half_duplex", "bind": "127.0.0.1", "port": 8084, "installed": false},
+  "targets": {"a0_audible_first_packet_ms": 1200, "a3_triggered_ms": 2000, "a3_min_completion_gain": 0.05, "a3_max_extra_ms": 400}
+}

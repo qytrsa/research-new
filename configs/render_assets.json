@@ -1,0 +1,6 @@
+{
+  "scenarios": ".local/scenarios.json",
+  "schedule": "data/call_protocol/schedule.json",
+  "tts_url": null,
+  "output": "data/call_assets"
+}

@@ -1,0 +1,10 @@
+{
+  "main_validation": "results/main_validation/metrics.json",
+  "main_test": "results/main_test/metrics.json",
+  "memory": "results/memory_validation/metrics.json",
+  "roles": "results/roles_test/metrics.json",
+  "correction": "results/correction_comparison/metrics.json",
+  "scripted_calls": "results/live/scripted_metrics.json",
+  "human_calls": "results/live/human_metrics.json",
+  "call_coverage": "results/live/observations.coverage.json"
+}

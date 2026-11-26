@@ -1,0 +1,20 @@
+{
+  "schedule": "data/call_protocol/schedule.json",
+  "ledger": "results/live/trials.sqlite",
+  "assets": "data/call_assets/assets.json",
+  "output": "results/live/client",
+  "server_output": "results/live/server",
+  "consent": ".local/consent.json",
+  "measure_playout": true,
+  "sip": {
+    "server": "127.0.0.1",
+    "port": 5060,
+    "domain": "127.0.0.1",
+    "extension": "9199",
+    "bind_ip": "127.0.0.1",
+    "advertised_ip": "127.0.0.1"
+  },
+  "sip_identities": {},
+  "human_call_seconds": 150,
+  "reply_timeout_s": 30
+}

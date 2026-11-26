@@ -1,0 +1,21 @@
+{
+  "cases": "data/paired_calls/test.jsonl",
+  "split": "test",
+  "documents": "data/primary/documents.jsonl",
+  "entity_catalogue": "data/primary/entities.json",
+  "entity_patterns": {
+    "order": "\\b(ORD[- ]?[A-Z0-9]+)\\b",
+    "model": "\\b((?:MDL[- ]?[A-Z0-9]+|[XYZ][0-9][A-Z0-9]*))\\b"
+  },
+  "qwen": {
+    "url": null,
+    "model": null
+  },
+  "corrector": {
+    "backend": "lora_local",
+    "model": "models/Qwen-1.5B",
+    "adapter": "checkpoints/entity_lora/final",
+    "device": "cuda:3"
+  },
+  "memory_selection": "results/memory_validation/selection.json"
+}

@@ -1,0 +1,16 @@
+{
+  "train": "data/correction/train.jsonl",
+  "validation": "data/correction/validation.jsonl",
+  "test": "data/correction/test.jsonl",
+  "prompt": {
+    "backend": "local",
+    "model": "models/Qwen-1.5B",
+    "device": "cuda:0"
+  },
+  "lora": {
+    "backend": "local",
+    "model": "models/Qwen-1.5B",
+    "adapter": "checkpoints/entity_lora/final",
+    "device": "cuda:0"
+  }
+}

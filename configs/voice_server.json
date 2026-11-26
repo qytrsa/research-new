@@ -1,0 +1,47 @@
+{
+  "schedule": "data/call_protocol/schedule.json",
+  "ledger": "results/live/trials.sqlite",
+  "memory": "results/live/memory.sqlite",
+  "documents": "data/primary/documents.jsonl",
+  "entity_catalogue": "data/primary/entities.json",
+  "entity_patterns": {
+    "order": "\\b(ORD[- ]?[A-Z0-9]+)\\b",
+    "model": "\\b((?:MDL[- ]?[A-Z0-9]+|[XYZ][0-9][A-Z0-9]*))\\b"
+  },
+  "qwen": {
+    "url": null,
+    "model": null
+  },
+  "tts": {
+    "url": null
+  },
+  "asr": {
+    "model": "small",
+    "device": "cuda",
+    "device_index": 0,
+    "compute_type": "int8_float16",
+    "word_timestamps": true
+  },
+  "encoder": {
+    "backend": "sonar",
+    "device": "cuda:2",
+    "speech_encoder": "sonar_speech_encoder_eng",
+    "text_encoder": "text_sonar_basic_encoder",
+    "language": "eng_Latn"
+  },
+  "retrieval_selection": "results/main_validation/selection.json",
+  "memory_selection": "results/memory_validation/selection.json",
+  "corrector": {
+    "backend": "lora_local",
+    "model": "models/Qwen-1.5B",
+    "adapter": "checkpoints/entity_lora/final",
+    "device": "cuda:3"
+  },
+  "caller_map": ".local/caller_map.json",
+  "consent": ".local/consent.json",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "output": "results/live/server",
+  "vad_threshold": 450,
+  "endpoint_frames": 13
+}

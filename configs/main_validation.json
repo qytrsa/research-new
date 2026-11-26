@@ -1,0 +1,24 @@
+{
+  "documents": "data/primary/documents.jsonl",
+  "conditions": {
+    "telephone": "data/primary/validation/telephone.jsonl",
+    "strong_degradation": "data/primary/validation/strong_degradation.jsonl"
+  },
+  "evaluation_split": "validation",
+  "development_manifests": [],
+  "encoder": {
+    "backend": "sonar",
+    "device": "cuda:2",
+    "speech_encoder": "sonar_speech_encoder_eng",
+    "text_encoder": "text_sonar_basic_encoder",
+    "language": "eng_Latn"
+  },
+  "asr": {
+    "model": "small",
+    "device": "cuda",
+    "device_index": 0,
+    "compute_type": "int8_float16"
+  },
+  "hybrid_alpha": 0.5,
+  "document_chunk_words": 96
+}
