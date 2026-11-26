@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-memory-lab"
+version = "0.2.1"
+description = "Evidence-traced speech retrieval, cross-call memory and role decomposition"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+audio = ["numpy", "soundfile", "scipy", "faster-whisper"]
+embedding = ["numpy", "sonar-space"]
+voice = ["aiohttp", "websockets", "sounddevice"]
+train = ["torch", "transformers", "peft", "accelerate"]
+paper = ["reportlab", "pypdf"]
+
+[project.scripts]
+speech-memory = "speechlab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["speechlab*"]

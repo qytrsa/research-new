@@ -1,0 +1,4 @@
+-r requirements-a100.txt
+pyarrow==21.0.0
+speechbrain==1.0.3
+# Install torchaudio from the same official CUDA index/version as site torch.

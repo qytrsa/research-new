@@ -1,0 +1,6 @@
+transformers==4.57.1
+peft==0.17.1
+faster-whisper==1.2.0
+scipy==1.16.2
+soundfile==0.13.1
+numpy>=1.25.2,<2.6
